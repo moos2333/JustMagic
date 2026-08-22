@@ -187,10 +187,6 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
         return NBTUtils.getFloat(stack, "ManaOnHit", 0);
     }
 
-    private float getMeleeDamageValue(ItemStack stack) {
-        return NBTUtils.getFloat(stack, "MeleeDamage", 0);
-    }
-
     public float getStaffBaseDamage(ItemStack stack) {
         String head = getHeadMaterial(stack);
         return head != null ? StaffPartRegistry.getBaseDamage(head) : 0;
@@ -320,7 +316,7 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
     public Multimap<String, AttributeModifier> getAttributeModifiers(EntityEquipmentSlot slot, ItemStack stack) {
         Multimap<String, AttributeModifier> modifiers = super.getAttributeModifiers(slot, stack);
         if (slot == EntityEquipmentSlot.MAINHAND) {
-            float damage = getMeleeDamageValue(stack);
+            float damage = getPartMeleeDamage(stack);
             float speed = -2.4f;
             modifiers.removeAll(SharedMonsterAttributes.ATTACK_DAMAGE.getName());
             modifiers.removeAll(SharedMonsterAttributes.ATTACK_SPEED.getName());
