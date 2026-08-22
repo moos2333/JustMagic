@@ -16,6 +16,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.text.TextFormatting;
+import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
@@ -78,16 +79,20 @@ public class ItemSpellBook extends Item {
     @Override
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
         if (isBlank(stack)) {
-            tooltip.add(TextFormatting.DARK_GRAY + "Empty");
+            tooltip.add(TextFormatting.GRAY + I18n.translateToLocal("justmagic.tooltip.empty_book"));
             return;
         }
         SpellData data = getSpellData(stack);
         if (data != null) {
             tooltip.add(TextFormatting.GRAY + "✦ " + TextFormatting.RESET + NBTUtils.formatTagList(data.tags));
-            tooltip.add(TextFormatting.DARK_GRAY + "Cost: " + TextFormatting.AQUA + String.format("%.1f", data.manaCost) + " MP");
-            tooltip.add(TextFormatting.DARK_GRAY + "Damage: " + TextFormatting.RED + String.format("%.1f", data.damage));
-            if (data.duration > 0)
-                tooltip.add(TextFormatting.DARK_GRAY + "Duration: " + TextFormatting.GREEN + data.duration + "s");
+            tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.cost",
+                    TextFormatting.AQUA + String.format("%.1f", data.manaCost) + TextFormatting.RESET + " MP"));
+            tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.damage",
+                    TextFormatting.RED + String.format("%.1f", data.damage) + TextFormatting.RESET));
+            if (data.duration > 0) {
+                tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.duration",
+                        TextFormatting.GREEN + String.valueOf(data.duration) + TextFormatting.RESET + "s"));
+            }
         }
     }
 
@@ -98,8 +103,10 @@ public class ItemSpellBook extends Item {
             SpellData data = getSpellData(stack);
             if (data != null) {
                 player.sendMessage(new net.minecraft.util.text.TextComponentString(
-                        TextFormatting.AQUA + "Spell: " + TextFormatting.RESET +
-                                NBTUtils.formatTagList(data.tags) + TextFormatting.DARK_GRAY + " (Cost: " + String.format("%.1f", data.manaCost) + " MP)"));
+                        TextFormatting.AQUA + I18n.translateToLocal("justmagic.message.spell") + " " +
+                                TextFormatting.RESET + NBTUtils.formatTagList(data.tags) +
+                                TextFormatting.GRAY + " (" + I18n.translateToLocal("justmagic.tooltip.cost") +
+                                " " + String.format("%.1f", data.manaCost) + " MP)"));
             }
         }
         return new ActionResult<>(EnumActionResult.SUCCESS, stack);

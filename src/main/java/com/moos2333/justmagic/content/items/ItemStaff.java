@@ -51,12 +51,7 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
 
     @Override
     public int getItemEnchantability(ItemStack stack) {
-        String partName;
-        if (isBattleStaff) {
-            partName = getBladeMaterial(stack);
-        } else {
-            partName = getHeadMaterial(stack);
-        }
+        String partName = isBattleStaff ? getBladeMaterial(stack) : getHeadMaterial(stack);
         if (partName == null) return 5;
         return StaffPartRegistry.getEnchantability(partName);
     }
@@ -140,16 +135,11 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
     public int getPartColor(ItemStack stack, int tintIndex) {
         if (stack == null || stack.isEmpty()) return 0xFFFFFF;
         switch (tintIndex) {
-            case 0:
-                return StaffPartRegistry.getColor(getHeadMaterial(stack));
-            case 1:
-                return StaffPartRegistry.getColor(getRodMaterial(stack));
-            case 2:
-                return 0xFFFFFF;
-            case 3:
-                return StaffPartRegistry.getColor(getBladeMaterial(stack));
-            default:
-                return 0xFFFFFF;
+            case 0: return StaffPartRegistry.getColor(getHeadMaterial(stack));
+            case 1: return StaffPartRegistry.getColor(getRodMaterial(stack));
+            case 2: return 0xFFFFFF;
+            case 3: return StaffPartRegistry.getColor(getBladeMaterial(stack));
+            default: return 0xFFFFFF;
         }
     }
 
@@ -222,8 +212,7 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
         return true;
     }
 
-    protected void executeSpell(World world, EntityPlayer player, SpellData spell) {
-    }
+    protected void executeSpell(World world, EntityPlayer player, SpellData spell) {}
 
     @Override
     public void bindSpell(ItemStack stack, SpellData spell) {
@@ -330,27 +319,33 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
         SpellData spell = getBoundSpell(stack);
         if (spell != null) {
             tooltip.add(TextFormatting.GOLD + "⚡ " + TextFormatting.RESET + NBTUtils.formatTagList(spell.tags));
-            tooltip.add(TextFormatting.DARK_GRAY + "Cost: " + TextFormatting.AQUA + String.format("%.1f", spell.manaCost) + " MP");
+            tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.cost",
+                    TextFormatting.AQUA + String.format("%.1f", spell.manaCost) + TextFormatting.RESET + " MP"));
         } else {
-            tooltip.add(TextFormatting.DARK_GRAY + "No spell bound");
+            tooltip.add(TextFormatting.GRAY + I18n.translateToLocal("justmagic.tooltip.no_spell"));
         }
 
-        tooltip.add(TextFormatting.DARK_GRAY + "Mana: " + TextFormatting.AQUA +
-                String.format("%.0f/%.0f", getMana(stack), getMaxMana(stack)));
-        tooltip.add(TextFormatting.DARK_GRAY + "Regen: " + TextFormatting.GREEN +
-                String.format("%.1f", getManaRegen(stack)) + " MP/0.5s");
-        tooltip.add(TextFormatting.DARK_GRAY + "Efficacy: " + TextFormatting.RED +
-                String.format("%+.0f%%", (getEfficacy(stack) - 1) * 100));
+        tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.mana",
+                TextFormatting.AQUA + String.format("%.0f", getMana(stack)) + TextFormatting.RESET,
+                TextFormatting.AQUA + String.format("%.0f", getMaxMana(stack)) + TextFormatting.RESET));
+
+        tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.regen",
+                TextFormatting.GREEN + String.format("%.1f", getManaRegen(stack)) + TextFormatting.RESET + " MP/0.5s"));
+
+        tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.efficacy",
+                TextFormatting.RED + String.format("%+.0f%%", (getEfficacy(stack) - 1) * 100) + TextFormatting.RESET));
 
         int maxDur = getMaxDurability(stack), dur = getDurability(stack);
-        tooltip.add(TextFormatting.DARK_GRAY + "Durability: " +
-                (dur < maxDur * 0.2 ? TextFormatting.RED : TextFormatting.GRAY) + dur + "/" + maxDur);
+        TextFormatting durColor = dur < maxDur * 0.2 ? TextFormatting.RED : TextFormatting.GRAY;
+        tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.durability",
+                durColor + String.valueOf(dur) + TextFormatting.RESET,
+                durColor + String.valueOf(maxDur) + TextFormatting.RESET));
 
         if (isBattleStaff(stack)) {
-            tooltip.add(TextFormatting.DARK_GRAY + "Melee: " + TextFormatting.WHITE +
-                    String.format("%.1f", getPartMeleeDamage(stack)) + " dmg");
-            tooltip.add(TextFormatting.DARK_GRAY + "Mana on hit: " + TextFormatting.LIGHT_PURPLE +
-                    String.format("%.0f", getPartManaOnHit(stack)));
+            tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.melee_damage",
+                    TextFormatting.WHITE + String.format("%.1f", getPartMeleeDamage(stack)) + TextFormatting.RESET));
+            tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.mana_on_hit",
+                    TextFormatting.LIGHT_PURPLE + String.format("%.0f", getPartManaOnHit(stack)) + TextFormatting.RESET));
         }
     }
 

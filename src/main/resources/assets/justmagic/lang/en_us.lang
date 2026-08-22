@@ -1,11 +1,11 @@
 itemGroup.justmagic=Just Magic
 item.justmagic.spell_page.name=Spell Page
 item.justmagic.spell_page.named=%s Page
-item.justmagic.spell_book=Spell Book
+item.justmagic.spell_book.name=Spell Book
 item.justmagic.staff.name=Staff
 item.justmagic.battle_staff.name=Battle Staff
 item.justmagic.casting_core.name=Casting Core
-item.justmagic.wooden_staff=Wooden Staff
+item.justmagic.wooden_staff.name=Wooden Staff
 
 justmagic.material.iron=Iron
 justmagic.material.emerald=Emerald
@@ -49,3 +49,18 @@ tag.siphon=Siphon
 tag.amplify=Amplify
 
 message.justmagic.craft.fail=Invalid spell: %s
+
+justmagic.tooltip.cost=Cost: %s
+justmagic.tooltip.damage=Damage: %s
+justmagic.tooltip.duration=Duration: %ss
+justmagic.tooltip.mana=Mana: %s / %s
+justmagic.tooltip.regen=Regen: %s
+justmagic.tooltip.efficacy=Efficacy: %s
+justmagic.tooltip.durability=Durability: %s / %s
+justmagic.tooltip.melee_damage=Melee: %s dmg
+justmagic.tooltip.mana_on_hit=Mana on hit: %s
+justmagic.tooltip.no_spell=No spell bound
+justmagic.tooltip.empty_book=Empty
+justmagic.tooltip.empty_page=Empty
+
+justmagic.message.spell=Spell:

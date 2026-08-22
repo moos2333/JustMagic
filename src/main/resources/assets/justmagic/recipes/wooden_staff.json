@@ -3,11 +3,10 @@
   "pattern": [
     "  L",
     " L ",
-    "C  "
+    "L  "
   ],
   "key": {
-    "L": { "item": "minecraft:log", "data": 32767 },
-    "C": { "item": "justmagic:casting_core" }
+    "L": { "item": "minecraft:log", "data": 32767 }
   },
   "result": {
     "item": "justmagic:wooden_staff"

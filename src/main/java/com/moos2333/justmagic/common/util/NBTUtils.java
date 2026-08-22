@@ -3,9 +3,11 @@ package com.moos2333.justmagic.common.util;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import java.util.HashMap;
-import java.util.Map;
+import net.minecraft.util.text.translation.I18n;
+
+import java.util.List;
 import java.util.WeakHashMap;
+import java.util.Map;
 
 public class NBTUtils {
     private static final Map<ItemStack, NBTTagCompound> NBT_CACHE = new WeakHashMap<>();
@@ -84,26 +86,14 @@ public class NBTUtils {
         return 0;
     }
 
-    private static final Map<String, String> TAG_DISPLAY = new HashMap<>();
-    static {
-        TAG_DISPLAY.put("earth", "Earth"); TAG_DISPLAY.put("fire", "Fire");
-        TAG_DISPLAY.put("water", "Water"); TAG_DISPLAY.put("wind", "Wind");
-        TAG_DISPLAY.put("light", "Light"); TAG_DISPLAY.put("dark", "Dark");
-        TAG_DISPLAY.put("void", "Void");
-        TAG_DISPLAY.put("sphere", "Sphere"); TAG_DISPLAY.put("bolt", "Bolt");
-        TAG_DISPLAY.put("projectile", "Projectile"); TAG_DISPLAY.put("ray", "Ray");
-        TAG_DISPLAY.put("self", "Self");
-        TAG_DISPLAY.put("efficient", "Efficient"); TAG_DISPLAY.put("scatter", "Scatter");
-        TAG_DISPLAY.put("splash", "Splash"); TAG_DISPLAY.put("bounce", "Bounce");
-        TAG_DISPLAY.put("split", "Split"); TAG_DISPLAY.put("overclock", "Overclock");
-        TAG_DISPLAY.put("double", "Double"); TAG_DISPLAY.put("homing", "Homing");
-        TAG_DISPLAY.put("piercing", "Piercing"); TAG_DISPLAY.put("siphon", "Siphon");
-        TAG_DISPLAY.put("amplify", "Amplify");
+    public static String getTagDisplay(String tag) {
+        String key = "tag." + tag;
+        String translation = I18n.translateToLocal(key);
+        if (translation.equals(key)) return tag;
+        return translation;
     }
 
-    public static String getTagDisplay(String tag) { return TAG_DISPLAY.getOrDefault(tag, tag); }
-
-    public static String formatTagList(java.util.List<String> tags) {
+    public static String formatTagList(List<String> tags) {
         if (tags == null || tags.isEmpty()) return "";
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < tags.size(); i++) {

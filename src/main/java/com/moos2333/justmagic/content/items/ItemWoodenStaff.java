@@ -16,6 +16,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.text.TextFormatting;
+import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
@@ -87,8 +88,7 @@ public class ItemWoodenStaff extends Item implements ISpellCaster {
         return true;
     }
 
-    protected void executeSpell(World world, EntityPlayer player, SpellData spell) {
-    }
+    protected void executeSpell(World world, EntityPlayer player, SpellData spell) {}
 
     @Override
     public void bindSpell(ItemStack stack, SpellData spell) {
@@ -171,21 +171,27 @@ public class ItemWoodenStaff extends Item implements ISpellCaster {
         SpellData spell = getBoundSpell(stack);
         if (spell != null) {
             tooltip.add(TextFormatting.GOLD + "⚡ " + TextFormatting.RESET + NBTUtils.formatTagList(spell.tags));
-            tooltip.add(TextFormatting.DARK_GRAY + "Cost: " + TextFormatting.AQUA + String.format("%.1f", spell.manaCost) + " MP");
+            tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.cost",
+                    TextFormatting.AQUA + String.format("%.1f", spell.manaCost) + TextFormatting.RESET + " MP"));
         } else {
-            tooltip.add(TextFormatting.DARK_GRAY + "No spell bound");
+            tooltip.add(TextFormatting.GRAY + I18n.translateToLocal("justmagic.tooltip.no_spell"));
         }
 
-        tooltip.add(TextFormatting.DARK_GRAY + "Mana: " + TextFormatting.AQUA +
-                String.format("%.0f/%.0f", getMana(stack), getMaxMana(stack)));
-        tooltip.add(TextFormatting.DARK_GRAY + "Regen: " + TextFormatting.GREEN +
-                String.format("%.1f", getManaRegen(stack)) + " MP/0.5s");
-        tooltip.add(TextFormatting.DARK_GRAY + "Efficacy: " + TextFormatting.RED +
-                String.format("%+.0f%%", (getEfficacy(stack) - 1) * 100));
+        tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.mana",
+                TextFormatting.AQUA + String.format("%.0f", getMana(stack)) + TextFormatting.RESET,
+                TextFormatting.AQUA + String.format("%.0f", getMaxMana(stack)) + TextFormatting.RESET));
+
+        tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.regen",
+                TextFormatting.GREEN + String.format("%.1f", getManaRegen(stack)) + TextFormatting.RESET + " MP/0.5s"));
+
+        tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.efficacy",
+                TextFormatting.RED + String.format("%+.0f%%", (getEfficacy(stack) - 1) * 100) + TextFormatting.RESET));
 
         int dur = getDurability(stack);
-        tooltip.add(TextFormatting.DARK_GRAY + "Durability: " +
-                (dur < 20 ? TextFormatting.RED : TextFormatting.GRAY) + dur + "/" + MAX_DURABILITY);
+        TextFormatting durColor = dur < 20 ? TextFormatting.RED : TextFormatting.GRAY;
+        tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.durability",
+                durColor + String.valueOf(dur) + TextFormatting.RESET,
+                durColor + String.valueOf(MAX_DURABILITY) + TextFormatting.RESET));
     }
 
     @Override

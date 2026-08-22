@@ -1,11 +1,11 @@
 itemGroup.justmagic=简单魔法
 item.justmagic.spell_page.name=魔法书页
 item.justmagic.spell_page.named=%s书页
-item.justmagic.spell_book=法术书
+item.justmagic.spell_book.name=魔法书
 item.justmagic.staff.name=法杖
 item.justmagic.battle_staff.name=战斗法杖
 item.justmagic.casting_core.name=施法核心
-item.justmagic.wooden_staff=原木法杖
+item.justmagic.wooden_staff.name=原木法杖
 
 justmagic.material.iron=铁
 justmagic.material.emerald=绿宝石
@@ -49,3 +49,18 @@ tag.siphon=汲取
 tag.amplify=增幅
 
 message.justmagic.craft.fail=无效法术：%s
+
+justmagic.tooltip.cost=消耗：%s
+justmagic.tooltip.damage=伤害：%s
+justmagic.tooltip.duration=持续：%ss
+justmagic.tooltip.mana=魔力：%s / %s
+justmagic.tooltip.regen=恢复：%s
+justmagic.tooltip.efficacy=效能：%s
+justmagic.tooltip.durability=耐久：%s / %s
+justmagic.tooltip.melee_damage=近战：%s 伤害
+justmagic.tooltip.mana_on_hit=命中回蓝：%s
+justmagic.tooltip.no_spell=未绑定法术
+justmagic.tooltip.empty_book=空
+justmagic.tooltip.empty_page=空
+
+justmagic.message.spell=法术：

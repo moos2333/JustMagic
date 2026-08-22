@@ -8,6 +8,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.text.TextFormatting;
+import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
@@ -17,7 +18,7 @@ public class ItemSpellPage extends Item {
     public static final String TAG_KEY = "Tag";
 
     public ItemSpellPage() {
-        setMaxStackSize(64);
+        setMaxStackSize(16);
         setCreativeTab(CreativeTabHandler.TAB);
     }
 
@@ -42,9 +43,9 @@ public class ItemSpellPage extends Item {
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
         String tag = getTag(stack);
         if (tag != null) {
-            tooltip.add(TextFormatting.GRAY + "✦ " + TextFormatting.RESET + NBTUtils.getTagDisplay(tag));
+            tooltip.add(TextFormatting.GRAY + "✦ " + TextFormatting.RESET + I18n.translateToLocal("tag." + tag));
         } else {
-            tooltip.add(TextFormatting.DARK_GRAY + "Empty");
+            tooltip.add(TextFormatting.GRAY + I18n.translateToLocal("justmagic.tooltip.empty_page"));
         }
     }
 
@@ -52,8 +53,8 @@ public class ItemSpellPage extends Item {
     public String getItemStackDisplayName(ItemStack stack) {
         String tag = getTag(stack);
         if (tag != null) {
-            return net.minecraft.util.text.translation.I18n.translateToLocal("item.justmagic.spell_page.named")
-                    .replace("%s", NBTUtils.getTagDisplay(tag));
+            return I18n.translateToLocalFormatted("item.justmagic.spell_page.named",
+                    I18n.translateToLocal("tag." + tag));
         }
         return super.getItemStackDisplayName(stack);
     }
