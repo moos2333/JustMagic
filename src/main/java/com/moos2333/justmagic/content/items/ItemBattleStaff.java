@@ -27,7 +27,6 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.UUID;
 
 public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModularStaff {
     public static final String KEY_HEAD = "Head";
@@ -43,9 +42,6 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
     public static final String KEY_BOUND = "BoundSpell";
     public static final String KEY_OVERLOAD = "OverloadCooldown";
     public static final String KEY_IS_BATTLE = "IsBattle";
-
-    private static final UUID ATTACK_DAMAGE_MODIFIER = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
-    private static final UUID ATTACK_SPEED_MODIFIER = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
 
     public ItemBattleStaff() {
         super(ToolMaterial.WOOD);
@@ -316,14 +312,15 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
     public Multimap<String, AttributeModifier> getAttributeModifiers(EntityEquipmentSlot slot, ItemStack stack) {
         Multimap<String, AttributeModifier> modifiers = super.getAttributeModifiers(slot, stack);
         if (slot == EntityEquipmentSlot.MAINHAND) {
-            float damage = getPartMeleeDamage(stack);
-            float speed = -2.4f;
+            float bladeDamage = getPartMeleeDamage(stack);
+            float totalDamage = 1.0f + bladeDamage; // 空手基础伤害 + 剑刃加成
+            float attackSpeed = -2.4f;
             modifiers.removeAll(SharedMonsterAttributes.ATTACK_DAMAGE.getName());
             modifiers.removeAll(SharedMonsterAttributes.ATTACK_SPEED.getName());
             modifiers.put(SharedMonsterAttributes.ATTACK_DAMAGE.getName(),
-                    new AttributeModifier(ATTACK_DAMAGE_MODIFIER, "Weapon modifier", damage, 0));
+                    new AttributeModifier(ATTACK_DAMAGE_MODIFIER, "Weapon modifier", totalDamage, 0));
             modifiers.put(SharedMonsterAttributes.ATTACK_SPEED.getName(),
-                    new AttributeModifier(ATTACK_SPEED_MODIFIER, "Weapon modifier", speed, 0));
+                    new AttributeModifier(ATTACK_SPEED_MODIFIER, "Weapon modifier", attackSpeed, 0));
         }
         return modifiers;
     }
