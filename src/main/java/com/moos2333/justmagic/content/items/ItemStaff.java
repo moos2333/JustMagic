@@ -35,7 +35,6 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
     public static final String KEY_REGEN = "Regen";
     public static final String KEY_EFFICACY = "Efficacy";
     public static final String KEY_MAX_DUR = "MaxDurability";
-    public static final String KEY_DUR = "Durability";
     public static final String KEY_COMBAT = "CombatTimer";
     public static final String KEY_BOUND = "BoundSpell";
     public static final String KEY_OVERLOAD = "OverloadCooldown";
@@ -45,7 +44,6 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
         this.isBattleStaff = isBattle;
         setMaxStackSize(1);
         setCreativeTab(CreativeTabHandler.TAB);
-        setMaxDamage(0);
         setNoRepair();
     }
 
@@ -54,6 +52,11 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
         String partName = isBattleStaff ? getBladeMaterial(stack) : getHeadMaterial(stack);
         if (partName == null) return 5;
         return StaffPartRegistry.getEnchantability(partName);
+    }
+
+    @Override
+    public int getMaxDamage(ItemStack stack) {
+        return NBTUtils.getInt(stack, KEY_MAX_DUR, 1);
     }
 
     private String getPart(ItemStack stack, String key) {
@@ -122,13 +125,12 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
         nbt.setFloat(KEY_REGEN, Math.max(0, regen));
         nbt.setFloat(KEY_EFFICACY, Math.max(0.1f, efficacy));
         nbt.setInteger(KEY_MAX_DUR, Math.max(1, dur));
-        nbt.setInteger(KEY_DUR, Math.max(1, dur));
-        nbt.setInteger(KEY_COMBAT, 0);
         nbt.setBoolean(KEY_IS_BATTLE, isBattleStaff);
         if (isBattleStaff && blade != null) {
-            nbt.setFloat("MeleeDamage", StaffPartRegistry.getMeleeDamage(blade));
             nbt.setFloat("ManaOnHit", StaffPartRegistry.getManaOnHit(blade));
         }
+
+        stack.setItemDamage(0);
     }
 
     @Override
@@ -186,7 +188,7 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
     public boolean castSpell(ItemStack stack, World world, EntityPlayer player) {
         if (world == null || world.isRemote || player == null) return false;
         if (stack == null || stack.isEmpty()) return false;
-        if (getDurability(stack) <= 0) return false;
+        if (stack.getItemDamage() >= stack.getMaxDamage()) return false;
         SpellData spell = getBoundSpell(stack);
         if (spell == null) return false;
 
@@ -201,7 +203,7 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
             return false;
         }
 
-        damageStaff(stack, 1);
+        stack.damageItem(1, player);
         setCombatTimer(stack, ModConfig.combatWindowDuration);
         executeSpell(world, player, spell);
 
@@ -274,18 +276,17 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
 
     @Override
     public int getDurability(ItemStack stack) {
-        return NBTUtils.getInt(stack, KEY_DUR, getMaxDurability(stack));
+        return stack.getMaxDamage() - stack.getItemDamage();
     }
 
     @Override
     public int getMaxDurability(ItemStack stack) {
-        return NBTUtils.getInt(stack, KEY_MAX_DUR, 1);
+        return getMaxDamage(stack);
     }
 
     @Override
     public void damageStaff(ItemStack stack, int amount) {
-        int dur = getDurability(stack) - amount;
-        NBTUtils.setInt(stack, KEY_DUR, Math.max(0, dur));
+        stack.damageItem(amount, null);
     }
 
     @Override
@@ -308,7 +309,7 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
         if (head != null) {
             String matName = I18n.translateToLocal("justmagic.material." + head);
             if (!matName.isEmpty()) {
-                return matName + " " + I18n.translateToLocal(this.getTranslationKey() + ".name");
+                return matName + I18n.translateToLocal(this.getTranslationKey() + ".name");
             }
         }
         return super.getItemStackDisplayName(stack);
@@ -335,15 +336,7 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
         tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.efficacy",
                 TextFormatting.RED + String.format("%+.0f%%", (getEfficacy(stack) - 1) * 100) + TextFormatting.RESET));
 
-        int maxDur = getMaxDurability(stack), dur = getDurability(stack);
-        TextFormatting durColor = dur < maxDur * 0.2 ? TextFormatting.RED : TextFormatting.GRAY;
-        tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.durability",
-                durColor + String.valueOf(dur) + TextFormatting.RESET,
-                durColor + String.valueOf(maxDur) + TextFormatting.RESET));
-
         if (isBattleStaff(stack)) {
-            tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.melee_damage",
-                    TextFormatting.WHITE + String.format("%.1f", getPartMeleeDamage(stack)) + TextFormatting.RESET));
             tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.mana_on_hit",
                     TextFormatting.LIGHT_PURPLE + String.format("%.0f", getPartManaOnHit(stack)) + TextFormatting.RESET));
         }

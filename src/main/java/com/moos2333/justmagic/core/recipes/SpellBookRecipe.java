@@ -1,14 +1,16 @@
 package com.moos2333.justmagic.core.recipes;
 
+import com.moos2333.justmagic.JustMagic;
 import com.moos2333.justmagic.common.data.SpellData;
 import com.moos2333.justmagic.common.util.SpellValidator;
 import com.moos2333.justmagic.content.items.ItemSpellBook;
 import com.moos2333.justmagic.content.items.ItemSpellPage;
-import com.moos2333.justmagic.core.ModItems;
 import net.minecraft.inventory.InventoryCrafting;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.registries.IForgeRegistryEntry;
 
@@ -16,6 +18,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SpellBookRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
+
+    private static Item getSpellBook() {
+        return Item.REGISTRY.getObject(new ResourceLocation(JustMagic.MODID, "spell_book"));
+    }
+
+    private static Item getSpellPage() {
+        return Item.REGISTRY.getObject(new ResourceLocation(JustMagic.MODID, "spell_page"));
+    }
 
     @Override
     public boolean matches(InventoryCrafting inv, World world) {
@@ -48,13 +58,16 @@ public class SpellBookRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
         ItemStack book = ItemStack.EMPTY;
         List<ItemStack> pages = new ArrayList<>();
 
+        Item spellBookItem = getSpellBook();
+        Item spellPageItem = getSpellPage();
+
         for (int i = 0; i < inv.getSizeInventory(); i++) {
             ItemStack stack = inv.getStackInSlot(i);
             if (stack.isEmpty()) continue;
-            if (stack.getItem() == ModItems.SPELL_BOOK && ItemSpellBook.isBlank(stack)) {
+            if (stack.getItem() == spellBookItem && ItemSpellBook.isBlank(stack)) {
                 if (!book.isEmpty()) return null;
                 book = stack;
-            } else if (stack.getItem() == ModItems.SPELL_PAGE && ItemSpellPage.hasTag(stack)) {
+            } else if (stack.getItem() == spellPageItem && ItemSpellPage.hasTag(stack)) {
                 pages.add(stack);
             } else {
                 return null;

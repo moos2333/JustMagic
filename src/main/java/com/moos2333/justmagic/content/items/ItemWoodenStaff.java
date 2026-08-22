@@ -23,7 +23,6 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 public class ItemWoodenStaff extends Item implements ISpellCaster {
-
     private static final int MAX_MANA = 50;
     private static final int MANA_REGEN = 5;
     private static final float EFFICACY = 0.75f;
@@ -33,12 +32,17 @@ public class ItemWoodenStaff extends Item implements ISpellCaster {
     public static final String KEY_COMBAT = "CombatTimer";
     public static final String KEY_OVERLOAD = "OverloadCooldown";
     public static final String KEY_BOUND = "BoundSpell";
+    public static final String KEY_MAX_DUR = "MaxDurability";
 
     public ItemWoodenStaff() {
         setMaxStackSize(1);
         setCreativeTab(CreativeTabHandler.TAB);
-        setMaxDamage(MAX_DURABILITY);
         setNoRepair();
+    }
+
+    @Override
+    public int getMaxDamage(ItemStack stack) {
+        return MAX_DURABILITY;
     }
 
     @Override
@@ -52,6 +56,7 @@ public class ItemWoodenStaff extends Item implements ISpellCaster {
             stack.getTagCompound().setInteger(KEY_MANA, MAX_MANA);
             stack.getTagCompound().setInteger(KEY_COMBAT, 0);
             stack.getTagCompound().setInteger(KEY_OVERLOAD, 0);
+            stack.getTagCompound().setInteger(KEY_MAX_DUR, MAX_DURABILITY);
         }
         return stack.getTagCompound();
     }
@@ -186,12 +191,6 @@ public class ItemWoodenStaff extends Item implements ISpellCaster {
 
         tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.efficacy",
                 TextFormatting.RED + String.format("%+.0f%%", (getEfficacy(stack) - 1) * 100) + TextFormatting.RESET));
-
-        int dur = getDurability(stack);
-        TextFormatting durColor = dur < 20 ? TextFormatting.RED : TextFormatting.GRAY;
-        tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.durability",
-                durColor + String.valueOf(dur) + TextFormatting.RESET,
-                durColor + String.valueOf(MAX_DURABILITY) + TextFormatting.RESET));
     }
 
     @Override

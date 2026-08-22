@@ -1,18 +1,32 @@
 package com.moos2333.justmagic.core.recipes;
 
+import com.moos2333.justmagic.JustMagic;
 import com.moos2333.justmagic.common.data.StaffMaterialRegistry;
 import com.moos2333.justmagic.common.data.StaffPartRegistry;
 import com.moos2333.justmagic.content.items.ItemStaff;
-import com.moos2333.justmagic.core.ModItems;
 import net.minecraft.inventory.InventoryCrafting;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.registries.IForgeRegistryEntry;
 
 public class StaffRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
     private final boolean battle;
+
+    private static Item getStaff() {
+        return Item.REGISTRY.getObject(new ResourceLocation(JustMagic.MODID, "staff"));
+    }
+
+    private static Item getBattleStaff() {
+        return Item.REGISTRY.getObject(new ResourceLocation(JustMagic.MODID, "battle_staff"));
+    }
+
+    private static Item getCastingCore() {
+        return Item.REGISTRY.getObject(new ResourceLocation(JustMagic.MODID, "casting_core"));
+    }
 
     public StaffRecipe(boolean battle) {
         this.battle = battle;
@@ -28,7 +42,8 @@ public class StaffRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IR
         Result result = getResult(inv);
         if (result == null) return ItemStack.EMPTY;
 
-        ItemStack output = new ItemStack(battle ? ModItems.BATTLE_STAFF_INSTANCE : ModItems.STAFF_INSTANCE);
+        Item outputItem = battle ? getBattleStaff() : getStaff();
+        ItemStack output = new ItemStack(outputItem);
         if (output.getItem() instanceof ItemStaff) {
             ItemStaff staff = (ItemStaff) output.getItem();
             staff.setParts(output, result.head, result.rod, "core", result.blade);
@@ -38,7 +53,7 @@ public class StaffRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IR
 
     @Override
     public boolean canFit(int width, int height) {
-        return width >= 3 && height >= 3;
+        return width == 3 && height == 3;
     }
 
     @Override
@@ -49,9 +64,10 @@ public class StaffRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IR
     @Override
     public NonNullList<ItemStack> getRemainingItems(InventoryCrafting inv) {
         NonNullList<ItemStack> remaining = NonNullList.withSize(inv.getSizeInventory(), ItemStack.EMPTY);
+        Item castingCoreItem = getCastingCore();
         for (int i = 0; i < inv.getSizeInventory(); i++) {
             ItemStack stack = inv.getStackInSlot(i);
-            if (!stack.isEmpty() && stack.getItem() == ModItems.CASTING_CORE_INSTANCE) {
+            if (!stack.isEmpty() && stack.getItem() == castingCoreItem) {
                 remaining.set(i, stack.copy());
             }
         }
@@ -59,10 +75,10 @@ public class StaffRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IR
     }
 
     private Result getResult(InventoryCrafting inv) {
-        if (inv.getWidth() < 3 || inv.getHeight() < 3) return null;
+        if (inv.getWidth() != 3 || inv.getHeight() != 3) return null;
 
         ItemStack core = inv.getStackInSlot(6);
-        if (core.isEmpty() || core.getItem() != ModItems.CASTING_CORE_INSTANCE) return null;
+        if (core.isEmpty() || core.getItem() != getCastingCore()) return null;
 
         ItemStack rodStack = inv.getStackInSlot(4);
         if (rodStack.isEmpty()) return null;
@@ -78,32 +94,28 @@ public class StaffRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IR
             return null;
         }
 
-        String blade = null;
+        ItemStack blade1 = inv.getStackInSlot(1);
+        ItemStack blade2 = inv.getStackInSlot(3);
+
         if (battle) {
-            ItemStack blade1 = inv.getStackInSlot(1);
-            if (blade1.isEmpty()) return null;
+            if (blade1.isEmpty() || blade2.isEmpty()) return null;
             String b1 = StaffMaterialRegistry.getMaterial(blade1);
-            if (b1 == null) return null;
-
-            ItemStack blade2 = inv.getStackInSlot(3);
-            if (blade2.isEmpty()) return null;
             String b2 = StaffMaterialRegistry.getMaterial(blade2);
-            if (b2 == null) return null;
-
-            if (!b1.equals(b2)) return null;
-            blade = b1;
-
-            if (StaffPartRegistry.getMeleeDamage(blade) == 0 && StaffPartRegistry.getManaOnHit(blade) == 0) {
-                return null;
+            if (b1 == null || b2 == null || !b1.equals(b2)) return null;
+            if (StaffPartRegistry.getMeleeDamage(b1) == 0 && StaffPartRegistry.getManaOnHit(b1) == 0) return null;
+            for (int i = 0; i < 9; i++) {
+                if (i == 1 || i == 2 || i == 3 || i == 4 || i == 6) continue;
+                if (!inv.getStackInSlot(i).isEmpty()) return null;
             }
+            return new Result(head, rod, b1);
+        } else {
+            if (!blade1.isEmpty() || !blade2.isEmpty()) return null;
+            for (int i = 0; i < 9; i++) {
+                if (i == 1 || i == 2 || i == 3 || i == 4 || i == 6) continue;
+                if (!inv.getStackInSlot(i).isEmpty()) return null;
+            }
+            return new Result(head, rod, null);
         }
-
-        for (int i = 0; i < 9; i++) {
-            if (i == 1 || i == 2 || i == 3 || i == 4 || i == 6) continue;
-            if (!inv.getStackInSlot(i).isEmpty()) return null;
-        }
-
-        return new Result(head, rod, blade);
     }
 
     private static class Result {
