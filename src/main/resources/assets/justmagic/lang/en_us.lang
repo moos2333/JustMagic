@@ -4,7 +4,7 @@ item.justmagic.spell_page.named=%s Page
 item.justmagic.spell_book=Spell Book
 item.justmagic.staff.name=Staff
 item.justmagic.battle_staff.name=Battle Staff
-item.justmagic.casting_core=Casting Core
+item.justmagic.casting_core.name=Casting Core
 
 justmagic.material.iron=Iron
 justmagic.material.emerald=Emerald

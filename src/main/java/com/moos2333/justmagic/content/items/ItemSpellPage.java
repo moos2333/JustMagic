@@ -17,7 +17,7 @@ public class ItemSpellPage extends Item {
     public static final String TAG_KEY = "Tag";
 
     public ItemSpellPage() {
-        setMaxStackSize(16);
+        setMaxStackSize(64);
         setCreativeTab(CreativeTabHandler.TAB);
     }
 

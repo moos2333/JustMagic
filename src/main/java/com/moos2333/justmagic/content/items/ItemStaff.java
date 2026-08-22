@@ -49,6 +49,18 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
         setNoRepair();
     }
 
+    @Override
+    public int getItemEnchantability(ItemStack stack) {
+        String partName;
+        if (isBattleStaff) {
+            partName = getBladeMaterial(stack);
+        } else {
+            partName = getHeadMaterial(stack);
+        }
+        if (partName == null) return 5;
+        return StaffPartRegistry.getEnchantability(partName);
+    }
+
     private String getPart(ItemStack stack, String key) {
         return NBTUtils.getString(stack, key, null);
     }

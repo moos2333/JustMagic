@@ -4,7 +4,7 @@ item.justmagic.spell_page.named=%s书页
 item.justmagic.spell_book=法术书
 item.justmagic.staff.name=法杖
 item.justmagic.battle_staff.name=战斗法杖
-item.justmagic.casting_core=施法核心
+item.justmagic.casting_core.name=施法核心
 
 justmagic.material.iron=铁
 justmagic.material.emerald=绿宝石
