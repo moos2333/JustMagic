@@ -47,7 +47,7 @@ public class StaffPartRegistry {
     static {
         register("iron", new StaffPart("iron", 0xC0C0C0, 0, 0, 0, 250, 3, 10, 2, 14));
         register("emerald", new StaffPart("emerald", 0x50C878, 0, 0, 0, 131, 0, 0, 1, 5));
-        register("gold", new StaffPart("gold", 0xFFD700, 100, 0, 0.10f, 32, 2, 30, 3, 22));
+        register("gold", new StaffPart("gold", 0xFFD700, 100, 0, 0.10f, 32, 1, 30, 3, 22));
         register("diamond", new StaffPart("diamond", 0x33E0FF, 50, 0, 0.25f, 1561, 4, 20, 4, 10));
         register("wood", new StaffPart("wood", 0x8B6914, 0, 0, 0, 0, 0, 0, 0, 15));
         register("bone", new StaffPart("bone", 0xE8DCC4, 50, 0, 0, 0, 0, 0, 0, 12));
