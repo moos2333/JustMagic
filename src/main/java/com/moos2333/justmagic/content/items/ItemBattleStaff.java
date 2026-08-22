@@ -14,6 +14,7 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.nbt.NBTTagCompound;
@@ -359,10 +360,12 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
 
     @Override
     public String getItemStackDisplayName(ItemStack stack) {
-        String head = getHeadMaterial(stack);
-        if (head != null) {
-            String name = I18n.translateToLocal("casualcreations.material." + head);
-            if (!name.isEmpty()) return name + I18n.translateToLocal(this.getTranslationKey() + ".name");
+        String blade = getBladeMaterial(stack);
+        if (blade != null) {
+            String matName = I18n.translateToLocal("justmagic.material." + blade);
+            if (!matName.isEmpty()) {
+                return matName + I18n.translateToLocal(this.getTranslationKey() + ".name");
+            }
         }
         return super.getItemStackDisplayName(stack);
     }
@@ -403,9 +406,14 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
 
     @Override
     public boolean getIsRepairable(ItemStack toRepair, ItemStack repair) {
-        return repair.getItem() == net.minecraft.init.Items.DIAMOND ||
-                repair.getItem() == net.minecraft.init.Items.EMERALD ||
-                repair.getItem() == net.minecraft.init.Items.GOLD_INGOT ||
-                repair.getItem() == net.minecraft.init.Items.IRON_INGOT;
+        String blade = getBladeMaterial(toRepair);
+        if (blade == null) return false;
+        Item repairItem = repair.getItem();
+        switch (blade) {
+            case "iron": return repairItem == net.minecraft.init.Items.IRON_INGOT;
+            case "gold": return repairItem == net.minecraft.init.Items.GOLD_INGOT;
+            case "diamond": return repairItem == net.minecraft.init.Items.DIAMOND;
+            default: return false;
+        }
     }
 }
