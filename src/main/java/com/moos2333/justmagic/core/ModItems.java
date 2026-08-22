@@ -19,6 +19,7 @@ public class ModItems {
     public static final ItemStandardStaff STAFF = null;
     public static final ItemBattleStaff BATTLE_STAFF = null;
     public static final ItemCastingCore CASTING_CORE = null;
+    public static final ItemWoodenStaff WOODEN_STAFF = null;
 
     public static final ItemSpellPage SPELL_PAGE_INSTANCE =
             (ItemSpellPage) Item.REGISTRY.getObject(new net.minecraft.util.ResourceLocation(JustMagic.MODID, "spell_page"));
@@ -30,6 +31,8 @@ public class ModItems {
             (ItemBattleStaff) Item.REGISTRY.getObject(new net.minecraft.util.ResourceLocation(JustMagic.MODID, "battle_staff"));
     public static final ItemCastingCore CASTING_CORE_INSTANCE =
             (ItemCastingCore) Item.REGISTRY.getObject(new net.minecraft.util.ResourceLocation(JustMagic.MODID, "casting_core"));
+    public static final ItemWoodenStaff WOODEN_STAFF_INSTANCE =
+            (ItemWoodenStaff) Item.REGISTRY.getObject(new net.minecraft.util.ResourceLocation(JustMagic.MODID, "wooden_staff"));
 
     public static void init() {}
 
@@ -43,6 +46,7 @@ public class ModItems {
             reg.register(new ItemStandardStaff().setRegistryName("staff").setTranslationKey(JustMagic.MODID + ".staff"));
             reg.register(new ItemBattleStaff().setRegistryName("battle_staff").setTranslationKey(JustMagic.MODID + ".battle_staff"));
             reg.register(new ItemCastingCore().setRegistryName("casting_core").setTranslationKey(JustMagic.MODID + ".casting_core"));
+            reg.register(new ItemWoodenStaff().setRegistryName("wooden_staff").setTranslationKey(JustMagic.MODID + ".wooden_staff"));
         }
 
         @SubscribeEvent
@@ -52,6 +56,7 @@ public class ModItems {
             model("staff");
             model("battle_staff");
             model("casting_core");
+            model("wooden_staff");
         }
 
         private static void model(String name) {

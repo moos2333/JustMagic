@@ -1,5 +1,6 @@
 package com.moos2333.justmagic.core.recipes;
 
+import com.moos2333.justmagic.common.data.StaffMaterialRegistry;
 import com.moos2333.justmagic.common.data.StaffPartRegistry;
 import com.moos2333.justmagic.content.items.ItemStaff;
 import com.moos2333.justmagic.core.ModItems;
@@ -8,7 +9,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.NonNullList;
 import net.minecraft.world.World;
-import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.registries.IForgeRegistryEntry;
 
 public class StaffRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
@@ -66,12 +66,12 @@ public class StaffRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IR
 
         ItemStack rodStack = inv.getStackInSlot(4);
         if (rodStack.isEmpty()) return null;
-        String rod = getMaterialName(rodStack);
+        String rod = StaffMaterialRegistry.getMaterial(rodStack);
         if (rod == null) return null;
 
         ItemStack headStack = inv.getStackInSlot(2);
         if (headStack.isEmpty()) return null;
-        String head = getMaterialName(headStack);
+        String head = StaffMaterialRegistry.getMaterial(headStack);
         if (head == null) return null;
 
         if (StaffPartRegistry.getDurability(head) <= 0 && StaffPartRegistry.getEfficacyBonus(head) == 0) {
@@ -82,12 +82,12 @@ public class StaffRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IR
         if (battle) {
             ItemStack blade1 = inv.getStackInSlot(1);
             if (blade1.isEmpty()) return null;
-            String b1 = getMaterialName(blade1);
+            String b1 = StaffMaterialRegistry.getMaterial(blade1);
             if (b1 == null) return null;
 
             ItemStack blade2 = inv.getStackInSlot(3);
             if (blade2.isEmpty()) return null;
-            String b2 = getMaterialName(blade2);
+            String b2 = StaffMaterialRegistry.getMaterial(blade2);
             if (b2 == null) return null;
 
             if (!b1.equals(b2)) return null;
@@ -104,31 +104,6 @@ public class StaffRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IR
         }
 
         return new Result(head, rod, blade);
-    }
-
-    private String getMaterialName(ItemStack stack) {
-        String regName = stack.getItem().getRegistryName().toString();
-        if (regName.equals("minecraft:stick")) return "wood";
-        if (regName.equals("minecraft:bone")) return "bone";
-        if (regName.equals("minecraft:blaze_rod")) return "blaze";
-        if (regName.equals("minecraft:chorus_fruit_popped")) return "ender";
-        if (regName.equals("minecraft:iron_ingot")) return "iron";
-        if (regName.equals("minecraft:emerald")) return "emerald";
-        if (regName.equals("minecraft:gold_ingot")) return "gold";
-        if (regName.equals("minecraft:diamond")) return "diamond";
-
-        int[] ids = OreDictionary.getOreIDs(stack);
-        for (int id : ids) {
-            String ore = OreDictionary.getOreName(id);
-            if (ore.equals("ingotIron") || ore.equals("oreIron")) return "iron";
-            if (ore.equals("gemEmerald") || ore.equals("oreEmerald")) return "emerald";
-            if (ore.equals("ingotGold") || ore.equals("oreGold")) return "gold";
-            if (ore.equals("gemDiamond") || ore.equals("oreDiamond")) return "diamond";
-            if (ore.equals("stickWood")) return "wood";
-            if (ore.equals("bone")) return "bone";
-            if (ore.equals("blazeRod")) return "blaze";
-        }
-        return null;
     }
 
     private static class Result {

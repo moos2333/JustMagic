@@ -1,10 +1,11 @@
 itemGroup.justmagic=Just Magic
-item.justmagic.spell_page=Spell Page
+item.justmagic.spell_page.name=Spell Page
 item.justmagic.spell_page.named=%s Page
 item.justmagic.spell_book=Spell Book
 item.justmagic.staff.name=Staff
 item.justmagic.battle_staff.name=Battle Staff
 item.justmagic.casting_core.name=Casting Core
+item.justmagic.wooden_staff=Wooden Staff
 
 justmagic.material.iron=Iron
 justmagic.material.emerald=Emerald
