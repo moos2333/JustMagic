@@ -13,8 +13,8 @@ import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Items;
 import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.nbt.NBTTagCompound;
@@ -187,6 +187,10 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
         return NBTUtils.getFloat(stack, "ManaOnHit", 0);
     }
 
+    private float getMeleeDamageValue(ItemStack stack) {
+        return NBTUtils.getFloat(stack, "MeleeDamage", 0);
+    }
+
     public float getStaffBaseDamage(ItemStack stack) {
         String head = getHeadMaterial(stack);
         return head != null ? StaffPartRegistry.getBaseDamage(head) : 0;
@@ -316,13 +320,14 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
     public Multimap<String, AttributeModifier> getAttributeModifiers(EntityEquipmentSlot slot, ItemStack stack) {
         Multimap<String, AttributeModifier> modifiers = super.getAttributeModifiers(slot, stack);
         if (slot == EntityEquipmentSlot.MAINHAND) {
-            float damage = getPartMeleeDamage(stack);
+            float damage = getMeleeDamageValue(stack);
+            float speed = -2.4f;
             modifiers.removeAll(SharedMonsterAttributes.ATTACK_DAMAGE.getName());
             modifiers.removeAll(SharedMonsterAttributes.ATTACK_SPEED.getName());
             modifiers.put(SharedMonsterAttributes.ATTACK_DAMAGE.getName(),
                     new AttributeModifier(ATTACK_DAMAGE_MODIFIER, "Weapon modifier", damage, 0));
             modifiers.put(SharedMonsterAttributes.ATTACK_SPEED.getName(),
-                    new AttributeModifier(ATTACK_SPEED_MODIFIER, "Weapon modifier", -2.4, 0));
+                    new AttributeModifier(ATTACK_SPEED_MODIFIER, "Weapon modifier", speed, 0));
         }
         return modifiers;
     }
@@ -408,11 +413,11 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
     public boolean getIsRepairable(ItemStack toRepair, ItemStack repair) {
         String blade = getBladeMaterial(toRepair);
         if (blade == null) return false;
-        Item repairItem = repair.getItem();
+        net.minecraft.item.Item repairItem = repair.getItem();
         switch (blade) {
-            case "iron": return repairItem == net.minecraft.init.Items.IRON_INGOT;
-            case "gold": return repairItem == net.minecraft.init.Items.GOLD_INGOT;
-            case "diamond": return repairItem == net.minecraft.init.Items.DIAMOND;
+            case "iron": return repairItem == Items.IRON_INGOT;
+            case "gold": return repairItem == Items.GOLD_INGOT;
+            case "diamond": return repairItem == Items.DIAMOND;
             default: return false;
         }
     }
