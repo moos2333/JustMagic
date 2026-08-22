@@ -1,9 +1,9 @@
 package com.moos2333.justmagic.core.recipes;
 
 import com.moos2333.justmagic.JustMagic;
+import com.moos2333.justmagic.api.IModularStaff;
 import com.moos2333.justmagic.common.data.StaffMaterialRegistry;
 import com.moos2333.justmagic.common.data.StaffPartRegistry;
-import com.moos2333.justmagic.content.items.ItemStaff;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -44,9 +44,9 @@ public class StaffRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IR
 
         Item outputItem = battle ? getBattleStaff() : getStaff();
         ItemStack output = new ItemStack(outputItem);
-        if (output.getItem() instanceof ItemStaff) {
-            ItemStaff staff = (ItemStaff) output.getItem();
-            staff.setParts(output, result.head, result.rod, "core", result.blade);
+        if (output.getItem() instanceof IModularStaff) {
+            IModularStaff modular = (IModularStaff) output.getItem();
+            modular.setParts(output, result.head, result.rod, "core", result.blade);
         }
         return output;
     }
