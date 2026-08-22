@@ -1,0 +1,15 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "justmagic:items/staff_head",
+    "layer1": "justmagic:items/staff_rod",
+    "layer2": "justmagic:items/staff_core"
+  },
+  "forge:item_layer": {
+    "layers": {
+      "0": { "tintindex": 0 },
+      "1": { "tintindex": 1 },
+      "2": { "tintindex": 2 }
+    }
+  }
+}

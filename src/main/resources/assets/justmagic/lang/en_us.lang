@@ -1,0 +1,50 @@
+itemGroup.justmagic=Just Magic
+item.justmagic.spell_page=Spell Page
+item.justmagic.spell_page.named=%s Page
+item.justmagic.spell_book=Spell Book
+item.justmagic.staff.name=Staff
+item.justmagic.battle_staff.name=Battle Staff
+item.justmagic.casting_core=Casting Core
+
+justmagic.material.iron=Iron
+justmagic.material.emerald=Emerald
+justmagic.material.gold=Gold
+justmagic.material.diamond=Diamond
+justmagic.material.wood=Wood
+justmagic.material.bone=Bone
+justmagic.material.blaze=Blaze
+justmagic.material.ender=Ender
+
+enchantment.justmagic.expansion=Expansion
+enchantment.justmagic.potency=Potency
+enchantment.justmagic.mana_steal=Mana Steal
+enchantment.justmagic.blade=Blade
+enchantment.justmagic.charge=Charge
+enchantment.justmagic.magic_blade=Magic Blade
+enchantment.justmagic.experience_amplifier=Experience Amplifier
+
+tag.earth=Earth
+tag.fire=Fire
+tag.water=Water
+tag.wind=Wind
+tag.light=Light
+tag.dark=Dark
+tag.void=Void
+tag.sphere=Sphere
+tag.bolt=Bolt
+tag.projectile=Projectile
+tag.ray=Ray
+tag.self=Self
+tag.efficient=Efficient
+tag.scatter=Scatter
+tag.splash=Splash
+tag.bounce=Bounce
+tag.split=Split
+tag.overclock=Overclock
+tag.double=Double
+tag.homing=Homing
+tag.piercing=Piercing
+tag.siphon=Siphon
+tag.amplify=Amplify
+
+message.justmagic.craft.fail=Invalid spell: %s
