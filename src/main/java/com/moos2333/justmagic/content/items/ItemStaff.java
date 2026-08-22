@@ -139,8 +139,6 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
         switch (tintIndex) {
             case 0: return StaffPartRegistry.getColor(getHeadMaterial(stack));
             case 1: return StaffPartRegistry.getColor(getRodMaterial(stack));
-            case 2: return 0xFFFFFF;
-            case 3: return StaffPartRegistry.getColor(getBladeMaterial(stack));
             default: return 0xFFFFFF;
         }
     }

@@ -3,13 +3,13 @@
   "textures": {
     "layer0": "justmagic:items/staff_head",
     "layer1": "justmagic:items/staff_rod",
-    "layer3": "justmagic:items/staff_blade"
+    "layer2": "justmagic:items/staff_blade"
   },
   "forge:item_layer": {
     "layers": {
       "0": { "tintindex": 0 },
       "1": { "tintindex": 1 },
-      "3": { "tintindex": 3 }
+      "2": { "tintindex": 2 }
     }
   }
 }

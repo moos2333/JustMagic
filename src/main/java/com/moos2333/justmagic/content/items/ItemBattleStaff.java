@@ -143,8 +143,9 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
         switch (tintIndex) {
             case 0: return StaffPartRegistry.getColor(getHeadMaterial(stack));
             case 1: return StaffPartRegistry.getColor(getRodMaterial(stack));
-            case 2: return 0xFFFFFF;
-            case 3: return StaffPartRegistry.getColor(getBladeMaterial(stack));
+            case 2:
+                String blade = getBladeMaterial(stack);
+                return blade != null ? StaffPartRegistry.getColor(blade) : 0xFFFFFF;
             default: return 0xFFFFFF;
         }
     }
