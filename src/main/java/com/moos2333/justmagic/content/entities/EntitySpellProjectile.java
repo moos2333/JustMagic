@@ -3,7 +3,9 @@ package com.moos2333.justmagic.content.entities;
 import com.moos2333.justmagic.common.data.SpellData;
 import com.moos2333.justmagic.common.util.ElementalHelper;
 import com.moos2333.justmagic.common.util.ParticleHelper;
+import com.moos2333.justmagic.content.items.ItemBattleStaff;
 import com.moos2333.justmagic.content.items.ItemStaff;
+import com.moos2333.justmagic.content.items.ItemWoodenStaff;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.projectile.EntityThrowable;
@@ -92,35 +94,36 @@ public class EntitySpellProjectile extends EntityThrowable {
         if (spellData == null) return;
 
         float baseDamage = spellData.damage;
-
         float staffDamage = 0;
+        float efficacy = 1.0f;
+
         EntityLivingBase thrower = getThrower();
         if (thrower != null) {
             ItemStack mainHand = thrower.getHeldItemMainhand();
-            if (!mainHand.isEmpty() && mainHand.getItem() instanceof ItemStaff) {
-                staffDamage = ((ItemStaff) mainHand.getItem()).getStaffBaseDamage(mainHand);
+            if (!mainHand.isEmpty()) {
+                if (mainHand.getItem() instanceof ItemStaff) {
+                    staffDamage = ((ItemStaff) mainHand.getItem()).getStaffBaseDamage(mainHand);
+                    efficacy = ((ItemStaff) mainHand.getItem()).getEfficacy(mainHand);
+                } else if (mainHand.getItem() instanceof ItemBattleStaff) {
+                    staffDamage = ((ItemBattleStaff) mainHand.getItem()).getStaffBaseDamage(mainHand);
+                    efficacy = ((ItemBattleStaff) mainHand.getItem()).getEfficacy(mainHand);
+                } else if (mainHand.getItem() instanceof ItemWoodenStaff) {
+                    staffDamage = ((ItemWoodenStaff) mainHand.getItem()).getStaffBaseDamage(mainHand);
+                    efficacy = ((ItemWoodenStaff) mainHand.getItem()).getEfficacy(mainHand);
+                }
             }
         }
 
-        float damage = baseDamage + staffDamage;
+        float damage = (baseDamage + staffDamage);
 
-        float behaviorMod = 1.0f;
         if (spellData.tags.contains("projectile")) {
-            behaviorMod = 1.1f;
+            damage *= 1.1f;
         }
-        damage *= behaviorMod;
 
         Set<String> targetElements = ElementalHelper.getEntityElements(target);
         float elementalBonus = ElementalHelper.getElementalBonus(element, targetElements);
         damage *= elementalBonus;
 
-        float efficacy = 1.0f;
-        if (thrower != null) {
-            ItemStack mainHand = thrower.getHeldItemMainhand();
-            if (!mainHand.isEmpty() && mainHand.getItem() instanceof ItemStaff) {
-                efficacy = ((ItemStaff) mainHand.getItem()).getEfficacy(mainHand);
-            }
-        }
         damage *= efficacy;
 
         if (spellData.tags.contains("splash")) {
