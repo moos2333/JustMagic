@@ -7,9 +7,12 @@ import com.moos2333.justmagic.common.config.ModConfig;
 import com.moos2333.justmagic.common.data.SpellData;
 import com.moos2333.justmagic.common.data.StaffPartRegistry;
 import com.moos2333.justmagic.common.util.NBTUtils;
+import com.moos2333.justmagic.content.spells.SpellProjectile;
+import com.moos2333.justmagic.content.spells.SpellSelf;
 import com.moos2333.justmagic.core.CreativeTabHandler;
 import com.moos2333.justmagic.core.ModEnchantments;
 import net.minecraft.client.util.ITooltipFlag;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
@@ -48,6 +51,32 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
         setMaxStackSize(1);
         setCreativeTab(CreativeTabHandler.TAB);
         setNoRepair();
+    }
+
+    @Override
+    public void onUpdate(ItemStack stack, World world, Entity entity, int itemSlot, boolean isSelected) {
+        if (world.isRemote) return;
+        if (!(entity instanceof EntityPlayer)) return;
+        if (itemSlot >= 9) return;
+
+        NBTTagCompound nbt = stack.getTagCompound();
+        if (nbt == null) return;
+
+        int combatTimer = nbt.getInteger(KEY_COMBAT);
+        if (combatTimer > 0) {
+            nbt.setInteger(KEY_COMBAT, combatTimer - 1);
+        }
+
+        float mana = getMana(stack);
+        float maxMana = getMaxMana(stack);
+        if (mana >= maxMana) return;
+
+        long time = world.getTotalWorldTime();
+        if (time % 10 != 0) return;
+
+        float regen = getManaRegen(stack);
+        if (combatTimer > 0) regen *= 0.5f;
+        setMana(stack, Math.min(mana + regen, maxMana));
     }
 
     @Override
@@ -219,7 +248,24 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
         return true;
     }
 
-    protected void executeSpell(World world, EntityPlayer player, SpellData spell) {}
+    protected void executeSpell(World world, EntityPlayer player, SpellData spell) {
+        String element = null;
+        for (String tag : spell.tags) {
+            if (tag.equals("earth") || tag.equals("fire") || tag.equals("water") ||
+                    tag.equals("wind") || tag.equals("light") || tag.equals("dark") || tag.equals("void")) {
+                element = tag;
+                break;
+            }
+        }
+
+        if (spell.tags.contains("self")) {
+            SpellSelf.INSTANCE.execute(world, player, spell, element);
+            if (world.isRemote) SpellSelf.INSTANCE.spawnCastingParticles(world, player, element);
+        } else if (spell.tags.contains("projectile") || spell.tags.contains("ray")) {
+            SpellProjectile.INSTANCE.execute(world, player, spell, element);
+            if (world.isRemote) SpellProjectile.INSTANCE.spawnCastingParticles(world, player, element);
+        }
+    }
 
     @Override
     public void bindSpell(ItemStack stack, SpellData spell) {

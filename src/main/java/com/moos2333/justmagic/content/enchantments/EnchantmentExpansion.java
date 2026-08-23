@@ -5,6 +5,6 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 
 public class EnchantmentExpansion extends EnchantmentBase {
     public EnchantmentExpansion() {
-        super("expansion", Rarity.COMMON, EnumEnchantmentType.WEAPON, EntityEquipmentSlot.MAINHAND);
+        super("expansion", Rarity.COMMON, EnumEnchantmentType.ALL, EntityEquipmentSlot.MAINHAND);
     }
 }

@@ -1,6 +1,6 @@
 package com.moos2333.justmagic.content.enchantments;
 
-import com.moos2333.justmagic.content.items.ItemStaff;
+import com.moos2333.justmagic.api.ISpellCaster;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnumEnchantmentType;
 import net.minecraft.inventory.EntityEquipmentSlot;
@@ -36,11 +36,11 @@ public abstract class EnchantmentBase extends Enchantment {
 
     @Override
     public boolean canApply(ItemStack stack) {
-        return stack.getItem() instanceof ItemStaff;
+        return stack.getItem() instanceof ISpellCaster;
     }
 
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack) {
-        return stack.getItem() instanceof ItemStaff;
+        return stack.getItem() instanceof ISpellCaster;
     }
 }
