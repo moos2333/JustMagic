@@ -6,10 +6,8 @@ import com.moos2333.justmagic.common.config.ModConfig;
 import com.moos2333.justmagic.common.data.SpellData;
 import com.moos2333.justmagic.common.data.StaffPartRegistry;
 import com.moos2333.justmagic.common.util.NBTUtils;
-import com.moos2333.justmagic.content.spells.SpellProjectile;
-import com.moos2333.justmagic.content.spells.SpellSelf;
+import com.moos2333.justmagic.common.util.StaffHelper;
 import com.moos2333.justmagic.core.CreativeTabHandler;
-import com.moos2333.justmagic.core.ModEnchantments;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -34,13 +32,9 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
     public static final String KEY_CORE = "Core";
     public static final String KEY_BLADE = "Blade";
     public static final String KEY_MAX_MANA = "MaxMana";
-    public static final String KEY_MANA = "Mana";
     public static final String KEY_REGEN = "Regen";
     public static final String KEY_EFFICACY = "Efficacy";
     public static final String KEY_MAX_DUR = "MaxDurability";
-    public static final String KEY_COMBAT = "CombatTimer";
-    public static final String KEY_BOUND = "BoundSpell";
-    public static final String KEY_OVERLOAD = "OverloadCooldown";
     public static final String KEY_IS_BATTLE = "IsBattle";
 
     public ItemStaff(boolean isBattle) {
@@ -52,28 +46,8 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
 
     @Override
     public void onUpdate(ItemStack stack, World world, Entity entity, int itemSlot, boolean isSelected) {
-        if (world.isRemote) return;
-        if (!(entity instanceof EntityPlayer)) return;
-        if (itemSlot >= 9) return; // 非快捷栏不恢复
-
-        NBTTagCompound nbt = stack.getTagCompound();
-        if (nbt == null) return;
-
-        int combatTimer = nbt.getInteger(KEY_COMBAT);
-        if (combatTimer > 0) {
-            nbt.setInteger(KEY_COMBAT, combatTimer - 1);
-        }
-
-        float mana = getMana(stack);
-        float maxMana = getMaxMana(stack);
-        if (mana >= maxMana) return;
-
-        long time = world.getTotalWorldTime();
-        if (time % 10 != 0) return;
-
-        float regen = getManaRegen(stack);
-        if (combatTimer > 0) regen *= 0.5f;
-        setMana(stack, Math.min(mana + regen, maxMana));
+        float baseRegen = NBTUtils.getFloat(stack, KEY_REGEN, isBattleStaff ? ModConfig.baseBattleManaRegen : ModConfig.baseManaRegen);
+        StaffHelper.updateMana(stack, world, entity, itemSlot, baseRegen);
     }
 
     @Override
@@ -150,7 +124,7 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
 
         NBTTagCompound nbt = NBTUtils.getOrCreateNBT(stack);
         nbt.setFloat(KEY_MAX_MANA, Math.max(1, maxMana));
-        nbt.setFloat(KEY_MANA, Math.max(1, maxMana));
+        nbt.setFloat(StaffHelper.KEY_MANA, Math.max(1, maxMana));
         nbt.setFloat(KEY_REGEN, Math.max(0, regen));
         nbt.setFloat(KEY_EFFICACY, Math.max(0.1f, efficacy));
         nbt.setInteger(KEY_MAX_DUR, Math.max(1, dur));
@@ -212,110 +186,61 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
     }
 
     @Override
-    public boolean castSpell(ItemStack stack, World world, EntityPlayer player) {
-        if (world == null || world.isRemote || player == null) return false;
-        if (stack == null || stack.isEmpty()) return false;
-        if (stack.getItemDamage() >= stack.getMaxDamage()) return false;
-        SpellData spell = getBoundSpell(stack);
-        if (spell == null) return false;
-
-        float cost = spell.manaCost;
-        if (getMana(stack) >= cost) {
-            setMana(stack, getMana(stack) - cost);
-        } else {
-            int cooldown = NBTUtils.getInt(stack, KEY_OVERLOAD, 0);
-            if (cooldown > 0) return false;
-            player.attackEntityFrom(net.minecraft.util.DamageSource.MAGIC, ModConfig.overloadHealthCost);
-            NBTUtils.setInt(stack, KEY_OVERLOAD, ModConfig.overloadCooldown);
-            return false;
-        }
-
-        stack.damageItem(1, player);
-        setCombatTimer(stack, ModConfig.combatWindowDuration);
-        executeSpell(world, player, spell);
-
-        int expAmp = NBTUtils.getEnchantmentLevel(stack, ModEnchantments.EXPERIENCE_AMPLIFIER);
-        if (expAmp > 0 && player.experienceLevel >= 10) {
-            player.addExperienceLevel(-10);
-        }
-        return true;
-    }
-
-    protected void executeSpell(World world, EntityPlayer player, SpellData spell) {
-        String element = null;
-        for (String tag : spell.tags) {
-            if (tag.equals("earth") || tag.equals("fire") || tag.equals("water") ||
-                    tag.equals("wind") || tag.equals("light") || tag.equals("dark") || tag.equals("void")) {
-                element = tag;
-                break;
-            }
-        }
-
-        if (spell.tags.contains("self")) {
-            SpellSelf.INSTANCE.execute(world, player, spell, element);
-            if (world.isRemote) SpellSelf.INSTANCE.spawnCastingParticles(world, player, element);
-        } else if (spell.tags.contains("projectile") || spell.tags.contains("ray")) {
-            SpellProjectile.INSTANCE.execute(world, player, spell, element);
-            if (world.isRemote) SpellProjectile.INSTANCE.spawnCastingParticles(world, player, element);
-        }
-    }
-
-    @Override
-    public void bindSpell(ItemStack stack, SpellData spell) {
-        if (stack == null || stack.isEmpty() || spell == null) return;
-        NBTUtils.getOrCreateNBT(stack).setTag(KEY_BOUND, spell.toNBT());
-    }
-
-    @Override
-    public SpellData getBoundSpell(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) return null;
-        NBTTagCompound nbt = stack.getTagCompound();
-        if (nbt == null || !nbt.hasKey(KEY_BOUND)) return null;
-        return SpellData.fromNBT(nbt.getCompoundTag(KEY_BOUND));
-    }
-
-    @Override
-    public void clearBoundSpell(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) return;
-        NBTTagCompound nbt = stack.getTagCompound();
-        if (nbt != null) nbt.removeTag(KEY_BOUND);
-    }
-
-    @Override
     public float getMana(ItemStack stack) {
-        return NBTUtils.getFloat(stack, KEY_MANA, ModConfig.baseMaxMana);
+        return StaffHelper.getMana(stack);
     }
 
     public void setMana(ItemStack stack, float mana) {
-        float max = getMaxMana(stack);
-        NBTUtils.setFloat(stack, KEY_MANA, Math.max(0, Math.min(mana, max)));
+        StaffHelper.setMana(stack, mana);
     }
 
     @Override
     public float getMaxMana(ItemStack stack) {
-        float base = NBTUtils.getFloat(stack, KEY_MAX_MANA, ModConfig.baseMaxMana);
-        int expansion = NBTUtils.getEnchantmentLevel(stack, ModEnchantments.EXPANSION);
-        return base + expansion * 25;
+        return StaffHelper.getMaxMana(stack);
     }
 
     @Override
     public float getManaRegen(ItemStack stack) {
-        float base = NBTUtils.getFloat(stack, KEY_REGEN, ModConfig.baseManaRegen);
-        int manaSteal = NBTUtils.getEnchantmentLevel(stack, ModEnchantments.MANA_STEAL);
-        int charge = NBTUtils.getEnchantmentLevel(stack, ModEnchantments.CHARGE);
-        float regen = base + manaSteal * 2;
-        if (charge > 0 && !isInCombat(stack)) regen *= 2;
-        return regen;
+        float base = NBTUtils.getFloat(stack, KEY_REGEN, isBattleStaff ? ModConfig.baseBattleManaRegen : ModConfig.baseManaRegen);
+        return StaffHelper.getManaRegen(stack, base);
     }
 
     @Override
     public float getEfficacy(ItemStack stack) {
         float base = NBTUtils.getFloat(stack, KEY_EFFICACY, 1.0f);
-        int potency = NBTUtils.getEnchantmentLevel(stack, ModEnchantments.POTENCY);
-        int expAmp = NBTUtils.getEnchantmentLevel(stack, ModEnchantments.EXPERIENCE_AMPLIFIER);
-        float result = base + potency * 0.05f;
-        if (expAmp > 0) result += 0.25f;
-        return result;
+        return StaffHelper.getEfficacy(stack, base);
+    }
+
+    @Override
+    public boolean isInCombat(ItemStack stack) {
+        return StaffHelper.isInCombat(stack);
+    }
+
+    @Override
+    public void setCombatTimer(ItemStack stack, int ticks) {
+        StaffHelper.setCombatTimer(stack, ticks);
+    }
+
+    @Override
+    public void bindSpell(ItemStack stack, SpellData spell) {
+        StaffHelper.bindSpell(stack, spell);
+    }
+
+    @Override
+    public SpellData getBoundSpell(ItemStack stack) {
+        return StaffHelper.getBoundSpell(stack);
+    }
+
+    @Override
+    public void clearBoundSpell(ItemStack stack) {
+        StaffHelper.clearBoundSpell(stack);
+    }
+
+    @Override
+    public boolean castSpell(ItemStack stack, World world, EntityPlayer player) {
+        float baseEfficacy = NBTUtils.getFloat(stack, KEY_EFFICACY, 1.0f);
+        float staffDamage = getStaffBaseDamage(stack);
+        return StaffHelper.castSpell(stack, world, player, baseEfficacy, staffDamage);
     }
 
     @Override
@@ -331,20 +256,6 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
     @Override
     public void damageStaff(ItemStack stack, int amount) {
         stack.damageItem(amount, null);
-    }
-
-    @Override
-    public boolean isInCombat(ItemStack stack) {
-        return NBTUtils.getInt(stack, KEY_COMBAT, 0) > 0;
-    }
-
-    @Override
-    public void setCombatTimer(ItemStack stack, int ticks) {
-        NBTUtils.setInt(stack, KEY_COMBAT, Math.max(0, ticks));
-    }
-
-    public boolean isBattleStaff(ItemStack stack) {
-        return NBTUtils.getBoolean(stack, KEY_IS_BATTLE, false);
     }
 
     @Override
@@ -383,7 +294,7 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
         tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.efficacy",
                 TextFormatting.RED + String.format("%+.0f%%", (getEfficacy(stack) - 1) * 100) + TextFormatting.RESET));
 
-        if (isBattleStaff(stack)) {
+        if (this.isBattleStaff) {
             tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.mana_on_hit",
                     TextFormatting.LIGHT_PURPLE + String.format("%.0f", getPartManaOnHit(stack)) + TextFormatting.RESET));
         }

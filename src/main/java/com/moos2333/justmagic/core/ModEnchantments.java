@@ -13,9 +13,7 @@ public class ModEnchantments {
     public static Enchantment POTENCY;
     public static Enchantment MANA_STEAL;
     public static Enchantment BLADE;
-    public static Enchantment CHARGE;
     public static Enchantment MAGIC_BLADE;
-    public static Enchantment EXPERIENCE_AMPLIFIER;
 
     public static void init() {}
 
@@ -25,9 +23,7 @@ public class ModEnchantments {
         POTENCY = new EnchantmentPotency();
         MANA_STEAL = new EnchantmentManaSteal();
         BLADE = new EnchantmentBlade();
-        CHARGE = new EnchantmentCharge();
         MAGIC_BLADE = new EnchantmentMagicBlade();
-        EXPERIENCE_AMPLIFIER = new EnchantmentExperienceAmplifier();
-        event.getRegistry().registerAll(EXPANSION, POTENCY, MANA_STEAL, BLADE, CHARGE, MAGIC_BLADE, EXPERIENCE_AMPLIFIER);
+        event.getRegistry().registerAll(EXPANSION, POTENCY, MANA_STEAL, BLADE, MAGIC_BLADE);
     }
 }
