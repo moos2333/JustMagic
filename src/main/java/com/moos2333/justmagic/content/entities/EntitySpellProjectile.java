@@ -108,13 +108,13 @@ public class EntitySpellProjectile extends EntityThrowable {
                     staffDamage = ((ItemBattleStaff) mainHand.getItem()).getStaffBaseDamage(mainHand);
                     efficacy = ((ItemBattleStaff) mainHand.getItem()).getEfficacy(mainHand);
                 } else if (mainHand.getItem() instanceof ItemWoodenStaff) {
-                    staffDamage = ((ItemWoodenStaff) mainHand.getItem()).getStaffBaseDamage(mainHand);
+                    staffDamage = 0;
                     efficacy = ((ItemWoodenStaff) mainHand.getItem()).getEfficacy(mainHand);
                 }
             }
         }
 
-        float damage = (baseDamage + staffDamage);
+        float damage = (baseDamage + staffDamage) * efficacy;
 
         if (spellData.tags.contains("projectile")) {
             damage *= 1.1f;
@@ -123,8 +123,6 @@ public class EntitySpellProjectile extends EntityThrowable {
         Set<String> targetElements = ElementalHelper.getEntityElements(target);
         float elementalBonus = ElementalHelper.getElementalBonus(element, targetElements);
         damage *= elementalBonus;
-
-        damage *= efficacy;
 
         if (spellData.tags.contains("splash")) {
             splashDamage(target, damage * 0.5f);
