@@ -1,5 +1,6 @@
 package com.moos2333.justmagic;
 
+import com.moos2333.justmagic.client.ClientHandler;
 import com.moos2333.justmagic.common.config.ModConfig;
 import com.moos2333.justmagic.core.ModEnchantments;
 import com.moos2333.justmagic.core.ModEntities;
@@ -12,7 +13,6 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 
 @Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION)
 public class JustMagic {
-
     public static final String MODID = Tags.MOD_ID;
     public static final String NAME = Tags.MOD_NAME;
     public static final String VERSION = Tags.VERSION;
@@ -31,6 +31,9 @@ public class JustMagic {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         ModRecipes.init();
+        if (event.getSide().isClient()) {
+            ClientHandler.registerEntityRenderers();
+        }
     }
 
     @Mod.EventHandler
