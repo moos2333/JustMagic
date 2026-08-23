@@ -84,7 +84,7 @@ public class ItemSpellBook extends Item {
         }
         SpellData data = getSpellData(stack);
         if (data != null) {
-            tooltip.add(TextFormatting.GRAY + "✦ " + TextFormatting.RESET + NBTUtils.formatTagList(data.tags));
+            tooltip.add(TextFormatting.GRAY + NBTUtils.formatTagList(data.tags));
             tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.cost",
                     TextFormatting.AQUA + String.format("%.1f", data.manaCost) + TextFormatting.RESET + " MP"));
             tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.damage",

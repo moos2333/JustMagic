@@ -317,12 +317,15 @@ public abstract class ItemStaff extends Item implements ISpellCaster, IModularSt
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
         SpellData spell = getBoundSpell(stack);
         if (spell != null) {
-            tooltip.add(TextFormatting.GOLD + "⚡ " + TextFormatting.RESET + NBTUtils.formatTagList(spell.tags));
+            tooltip.add(TextFormatting.GRAY + NBTUtils.formatTagList(spell.tags));
             tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.cost",
                     TextFormatting.AQUA + String.format("%.1f", spell.manaCost) + TextFormatting.RESET + " MP"));
         } else {
             tooltip.add(TextFormatting.GRAY + I18n.translateToLocal("justmagic.tooltip.no_spell"));
         }
+
+        tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.magic_damage",
+                TextFormatting.RED + String.format("%.0f", getStaffBaseDamage(stack)) + TextFormatting.RESET));
 
         tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.mana",
                 TextFormatting.AQUA + String.format("%.0f", getMana(stack)) + TextFormatting.RESET,

@@ -3,7 +3,8 @@
   "ingredients": [
     { "item": "minecraft:redstone" },
     { "item": "minecraft:dye", "data": 4 },
-    { "item": "minecraft:iron_ingot" }
+    { "item": "minecraft:iron_ingot" },
+    { "item": "minecraft:glass" }
   ],
   "result": {
     "item": "justmagic:casting_core"

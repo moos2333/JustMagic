@@ -314,7 +314,7 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
         Multimap<String, AttributeModifier> modifiers = super.getAttributeModifiers(slot, stack);
         if (slot == EntityEquipmentSlot.MAINHAND) {
             float bladeDamage = getPartMeleeDamage(stack);
-            float totalDamage = 1.0f + bladeDamage; // 空手基础伤害 + 剑刃加成
+            float totalDamage = 1.0f + bladeDamage;
             float attackSpeed = -2.4f;
             modifiers.removeAll(SharedMonsterAttributes.ATTACK_DAMAGE.getName());
             modifiers.removeAll(SharedMonsterAttributes.ATTACK_SPEED.getName());
@@ -373,12 +373,15 @@ public class ItemBattleStaff extends ItemSword implements ISpellCaster, IModular
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
         SpellData spell = getBoundSpell(stack);
         if (spell != null) {
-            tooltip.add(TextFormatting.GOLD + "⚡ " + TextFormatting.RESET + NBTUtils.formatTagList(spell.tags));
+            tooltip.add(TextFormatting.GRAY + NBTUtils.formatTagList(spell.tags));
             tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.cost",
                     TextFormatting.AQUA + String.format("%.1f", spell.manaCost) + TextFormatting.RESET + " MP"));
         } else {
             tooltip.add(TextFormatting.GRAY + I18n.translateToLocal("justmagic.tooltip.no_spell"));
         }
+
+        tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.magic_damage",
+                TextFormatting.RED + String.format("%.0f", getStaffBaseDamage(stack)) + TextFormatting.RESET));
 
         tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.mana",
                 TextFormatting.AQUA + String.format("%.0f", getMana(stack)) + TextFormatting.RESET,

@@ -34,9 +34,8 @@ public class SpellBookRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
 
     @Override
     public ItemStack getCraftingResult(InventoryCrafting inv) {
-        Result r = getResult(inv);
-        if (r == null) return ItemStack.EMPTY;
-        return ItemSpellBook.createSpellBook(r.tags);
+        Result result = getResult(inv);
+        return result == null ? ItemStack.EMPTY : ItemSpellBook.createSpellBook(result.tags);
     }
 
     @Override
