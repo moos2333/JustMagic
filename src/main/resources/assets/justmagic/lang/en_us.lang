@@ -62,5 +62,6 @@ justmagic.tooltip.mana_on_hit=Mana on hit: %s
 justmagic.tooltip.no_spell=No spell bound
 justmagic.tooltip.empty_book=Empty
 justmagic.tooltip.empty_page=Empty
+justmagic.tooltip.magic_damage=Magic Damage: %s
 
 justmagic.message.spell=Spell:

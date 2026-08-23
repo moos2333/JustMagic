@@ -62,5 +62,6 @@ justmagic.tooltip.mana_on_hit=攻击魔力恢复：%s
 justmagic.tooltip.no_spell=未绑定法术
 justmagic.tooltip.empty_book=空
 justmagic.tooltip.empty_page=空
+justmagic.tooltip.magic_damage=魔法伤害：%s
 
 justmagic.message.spell=法术：

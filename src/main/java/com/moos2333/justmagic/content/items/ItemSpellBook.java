@@ -1,10 +1,10 @@
 package com.moos2333.justmagic.content.items;
 
+import com.moos2333.justmagic.JustMagic;
 import com.moos2333.justmagic.common.data.SpellData;
 import com.moos2333.justmagic.common.util.NBTUtils;
 import com.moos2333.justmagic.common.util.SpellValidator;
 import com.moos2333.justmagic.core.CreativeTabHandler;
-import com.moos2333.justmagic.core.ModItems;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -15,6 +15,7 @@ import net.minecraft.nbt.NBTTagString;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.World;
@@ -34,14 +35,21 @@ public class ItemSpellBook extends Item {
         setCreativeTab(CreativeTabHandler.TAB);
     }
 
+    private static Item getSpellBookItem() {
+        return Item.REGISTRY.getObject(new ResourceLocation(JustMagic.MODID, "spell_book"));
+    }
+
     public static ItemStack createEmpty() {
-        return new ItemStack(ModItems.SPELL_BOOK_INSTANCE);
+        Item item = getSpellBookItem();
+        return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     public static ItemStack createSpellBook(List<String> tags) {
         SpellData data = SpellValidator.calculate(tags);
         if (data == null) return ItemStack.EMPTY;
-        ItemStack stack = new ItemStack(ModItems.SPELL_BOOK_INSTANCE);
+        Item item = getSpellBookItem();
+        if (item == null) return ItemStack.EMPTY;
+        ItemStack stack = new ItemStack(item);
         NBTTagCompound nbt = new NBTTagCompound();
         NBTTagList tagList = new NBTTagList();
         for (String tag : tags) tagList.appendTag(new NBTTagString(tag));
@@ -87,7 +95,7 @@ public class ItemSpellBook extends Item {
             tooltip.add(TextFormatting.GRAY + NBTUtils.formatTagList(data.tags));
             tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.cost",
                     TextFormatting.AQUA + String.format("%.1f", data.manaCost) + TextFormatting.RESET + " MP"));
-            tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.damage",
+            tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.magic_damage",
                     TextFormatting.RED + String.format("%.1f", data.damage) + TextFormatting.RESET));
             if (data.duration > 0) {
                 tooltip.add(TextFormatting.GRAY + I18n.translateToLocalFormatted("justmagic.tooltip.duration",
