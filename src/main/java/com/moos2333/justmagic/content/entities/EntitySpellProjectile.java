@@ -50,8 +50,10 @@ public class EntitySpellProjectile extends EntityThrowable {
     @Override
     public void onUpdate() {
         super.onUpdate();
-        if (!hasSplit && spellData != null && spellData.tags.contains("split") &&
-                ticksExisted > 20 && ticksExisted < 25) {
+        // 先做纯整数的 tick 窗口判断：split 只在 21~24 tick 生效，
+        // 把廉价的比较前置可避免其余 tick 里对 tags 列表的线性扫描（均为无副作用读取，结果不变）
+        if (!hasSplit && ticksExisted > 20 && ticksExisted < 25 &&
+                spellData != null && spellData.tags.contains("split")) {
             splitProjectile();
         }
         if (world.isRemote && ticksExisted % 2 == 0) {
