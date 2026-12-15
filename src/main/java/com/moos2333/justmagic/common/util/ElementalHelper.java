@@ -14,7 +14,6 @@ public class ElementalHelper {
     private static final Map<Class<?>, Set<String>> ENTITY_ELEMENTS = new HashMap<>();
 
     static {
-        // 值集合只读取、不修改，用不可变 singleton 消除每个条目的 HashSet 常驻开销
         for (Class<?> cls : new Class<?>[]{
                 EntityZombie.class, EntitySkeleton.class, EntityWitherSkeleton.class,
                 EntityStray.class, EntityHusk.class,
@@ -53,7 +52,6 @@ public class ElementalHelper {
     public static float getElementalBonus(String attacker, Set<String> targetElements) {
         if (attacker == null || targetElements == null || targetElements.isEmpty()) return 1.0f;
         if (attacker.equals("void") || targetElements.contains("void")) return 1.0f;
-        // 只用基础类型累加，避免 ArrayList<Float> 与 Float 装箱；运算顺序与结果不变
         int count = 0;
         float total = 0.0f;
         for (String target : targetElements) {
@@ -81,7 +79,6 @@ public class ElementalHelper {
 
     public static boolean isDebuffImmune(String attacker, Set<String> targetElements) {
         if (attacker == null || targetElements == null) return false;
-        // 免疫条件与 getSingleBonus 的克制关系完全一致，直接复用，消除重复判断
         for (String target : targetElements) {
             if (getSingleBonus(attacker, target) > 1.0f) return true;
         }

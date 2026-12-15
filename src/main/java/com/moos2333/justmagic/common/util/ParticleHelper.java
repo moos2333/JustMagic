@@ -105,7 +105,6 @@ public class ParticleHelper {
     private static void spawnHitFlashServer(World world, Vec3d pos, int[] rgb) {
         if (!(world instanceof WorldServer)) return;
         WorldServer server = (WorldServer) world;
-        // 1.12.2 中 REDSTONE 粒子的 int 参数为 RGB(0-255)，count 用 0 触发着色
         server.spawnParticle(EnumParticleTypes.FIREWORKS_SPARK, pos.x, pos.y + 0.5, pos.z, 1, 0.0, 0.0, 0.0, 0.05);
         server.spawnParticle(EnumParticleTypes.REDSTONE, pos.x, pos.y + 0.5, pos.z, 0, 0.0, 0.0, 0.0, 0.0,
                 rgb[0], rgb[1], rgb[2]);

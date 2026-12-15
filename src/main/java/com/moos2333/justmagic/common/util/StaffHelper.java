@@ -95,8 +95,6 @@ public class StaffHelper {
             nbt.setInteger(KEY_COMBAT, combatTimer - 1);
         }
 
-        // 回蓝每 10 tick 才发生：先节流，避免在其余 9/10 的 tick 里做无用的
-        // NBT 读取与附魔遍历。被提前跳过的部分均为纯读取，行为完全等价。
         if (world.getTotalWorldTime() % 10 != 0) return;
 
         float mana = getMana(stack);
