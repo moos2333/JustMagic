@@ -19,8 +19,11 @@ public class StaffHelper {
 
     public static final String KEY_MANA = "Mana";
     public static final String KEY_COMBAT = "CombatTimer";
+    public static final String KEY_COMBAT_END = "CombatEndAt";
     public static final String KEY_OVERLOAD = "OverloadCooldown";
     public static final String KEY_BOUND = "BoundSpell";
+
+    private static final long MILLIS_PER_TICK = 50L;
 
     public static NBTTagCompound getOrCreateNBT(ItemStack stack) {
         if (!stack.hasTagCompound()) {
@@ -55,11 +58,17 @@ public class StaffHelper {
     }
 
     public static int getCombatTimer(ItemStack stack) {
+        if (NBTUtils.hasKey(stack, KEY_COMBAT_END)) {
+            long remaining = NBTUtils.getLong(stack, KEY_COMBAT_END, 0L) - System.currentTimeMillis();
+            return remaining <= 0 ? 0 : (int) Math.ceil(remaining / (double) MILLIS_PER_TICK);
+        }
         return NBTUtils.getInt(stack, KEY_COMBAT, 0);
     }
 
     public static void setCombatTimer(ItemStack stack, int ticks) {
-        NBTUtils.setInt(stack, KEY_COMBAT, Math.max(0, ticks));
+        int clamped = Math.max(0, ticks);
+        NBTUtils.getOrCreateNBT(stack).removeTag(KEY_COMBAT);
+        NBTUtils.setLong(stack, KEY_COMBAT_END, System.currentTimeMillis() + clamped * MILLIS_PER_TICK);
     }
 
     public static boolean isInCombat(ItemStack stack) {
@@ -87,13 +96,7 @@ public class StaffHelper {
         if (!(entity instanceof EntityPlayer)) return;
         if (itemSlot >= 9) return;
 
-        NBTTagCompound nbt = stack.getTagCompound();
-        if (nbt == null) return;
-
-        int combatTimer = nbt.getInteger(KEY_COMBAT);
-        if (combatTimer > 0) {
-            nbt.setInteger(KEY_COMBAT, combatTimer - 1);
-        }
+        if (stack.getTagCompound() == null) return;
 
         if (world.getTotalWorldTime() % 10 != 0) return;
 
@@ -102,7 +105,7 @@ public class StaffHelper {
         if (mana >= maxMana) return;
 
         float regen = getManaRegen(stack, baseRegen);
-        if (combatTimer > 0) regen *= 0.5f;
+        if (isInCombat(stack)) regen *= 0.5f;
         setMana(stack, Math.min(mana + regen, maxMana));
     }
 

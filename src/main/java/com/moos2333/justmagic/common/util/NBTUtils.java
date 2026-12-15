@@ -55,6 +55,15 @@ public class NBTUtils {
         return hasKey(stack, key) ? stack.getTagCompound().getBoolean(key) : def;
     }
 
+    public static void setLong(ItemStack stack, String key, long value) {
+        if (stack == null || stack.isEmpty()) return;
+        getOrCreateNBT(stack).setLong(key, value);
+    }
+
+    public static long getLong(ItemStack stack, String key, long def) {
+        return hasKey(stack, key) ? stack.getTagCompound().getLong(key) : def;
+    }
+
     public static int getEnchantmentLevel(ItemStack stack, net.minecraft.enchantment.Enchantment ench) {
         if (stack == null || !stack.hasTagCompound() || ench == null) return 0;
         NBTTagList enchList = stack.getTagCompound().getTagList("ench", 10);

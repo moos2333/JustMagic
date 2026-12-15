@@ -46,6 +46,10 @@ public class EntitySpellProjectile extends EntityThrowable {
         dataManager.register(ELEMENT, "void");
     }
 
+    public String getElement() {
+        return world.isRemote ? dataManager.get(ELEMENT) : element;
+    }
+
     @Override
     public void onUpdate() {
         super.onUpdate();
