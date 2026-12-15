@@ -95,12 +95,13 @@ public class StaffHelper {
             nbt.setInteger(KEY_COMBAT, combatTimer - 1);
         }
 
+        // 回蓝每 10 tick 才发生：先节流，避免在其余 9/10 的 tick 里做无用的
+        // NBT 读取与附魔遍历。被提前跳过的部分均为纯读取，行为完全等价。
+        if (world.getTotalWorldTime() % 10 != 0) return;
+
         float mana = getMana(stack);
         float maxMana = getMaxMana(stack);
         if (mana >= maxMana) return;
-
-        long time = world.getTotalWorldTime();
-        if (time % 10 != 0) return;
 
         float regen = getManaRegen(stack, baseRegen);
         if (combatTimer > 0) regen *= 0.5f;
@@ -115,8 +116,9 @@ public class StaffHelper {
         if (spell == null) return false;
 
         float cost = spell.manaCost;
-        if (getMana(stack) >= cost) {
-            setMana(stack, getMana(stack) - cost);
+        float mana = getMana(stack);
+        if (mana >= cost) {
+            setMana(stack, mana - cost);
         } else {
             int cooldown = NBTUtils.getInt(stack, KEY_OVERLOAD, 0);
             if (cooldown > 0) return false;
@@ -143,10 +145,10 @@ public class StaffHelper {
 
         if (spell.tags.contains("self")) {
             SpellSelf.INSTANCE.execute(world, player, spell, element);
-            if (world.isRemote) SpellSelf.INSTANCE.spawnCastingParticles(world, player, element);
+            SpellSelf.INSTANCE.spawnCastingParticles(world, player, element);
         } else if (spell.tags.contains("projectile") || spell.tags.contains("ray")) {
             SpellProjectile.INSTANCE.execute(world, player, spell, element);
-            if (world.isRemote) SpellProjectile.INSTANCE.spawnCastingParticles(world, player, element);
+            SpellProjectile.INSTANCE.spawnCastingParticles(world, player, element);
         }
     }
 }

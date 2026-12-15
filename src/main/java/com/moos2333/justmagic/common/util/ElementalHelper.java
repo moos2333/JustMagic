@@ -14,21 +14,22 @@ public class ElementalHelper {
     private static final Map<Class<?>, Set<String>> ENTITY_ELEMENTS = new HashMap<>();
 
     static {
+        // 值集合只读取、不修改，用不可变 singleton 消除每个条目的 HashSet 常驻开销
         for (Class<?> cls : new Class<?>[]{
                 EntityZombie.class, EntitySkeleton.class, EntityWitherSkeleton.class,
                 EntityStray.class, EntityHusk.class,
                 EntityZombieVillager.class,
                 EntityWither.class, EntityPigZombie.class
-        }) ENTITY_ELEMENTS.put(cls, new HashSet<>(Collections.singleton("dark")));
+        }) ENTITY_ELEMENTS.put(cls, Collections.singleton("dark"));
         for (Class<?> cls : new Class<?>[]{
                 EntityBlaze.class, EntityMagmaCube.class, EntityGhast.class, EntityDragon.class
-        }) ENTITY_ELEMENTS.put(cls, new HashSet<>(Collections.singleton("fire")));
+        }) ENTITY_ELEMENTS.put(cls, Collections.singleton("fire"));
         for (Class<?> cls : new Class<?>[]{
                 EntitySquid.class, EntityWaterMob.class, EntityGuardian.class, EntityElderGuardian.class
-        }) ENTITY_ELEMENTS.put(cls, new HashSet<>(Collections.singleton("water")));
+        }) ENTITY_ELEMENTS.put(cls, Collections.singleton("water"));
         for (Class<?> cls : new Class<?>[]{
                 EntityEnderman.class, EntityEndermite.class, EntityShulker.class
-        }) ENTITY_ELEMENTS.put(cls, new HashSet<>(Collections.singleton("void")));
+        }) ENTITY_ELEMENTS.put(cls, Collections.singleton("void"));
     }
 
     public static Set<String> getEntityElements(Entity entity) {
@@ -52,16 +53,19 @@ public class ElementalHelper {
     public static float getElementalBonus(String attacker, Set<String> targetElements) {
         if (attacker == null || targetElements == null || targetElements.isEmpty()) return 1.0f;
         if (attacker.equals("void") || targetElements.contains("void")) return 1.0f;
-        List<Float> bonuses = new ArrayList<>();
+        // 只用基础类型累加，避免 ArrayList<Float> 与 Float 装箱；运算顺序与结果不变
+        int count = 0;
+        float total = 0.0f;
         for (String target : targetElements) {
             float bonus = getSingleBonus(attacker, target);
-            if (bonus > 1.0f) bonuses.add(bonus);
+            if (bonus > 1.0f) {
+                total += bonus;
+                count++;
+            }
         }
-        if (bonuses.isEmpty()) return 1.0f;
-        float total = 0;
-        for (float b : bonuses) total += b;
-        float avg = total / bonuses.size();
-        float result = 1.0f + (avg - 1.0f) * (1.0f / bonuses.size());
+        if (count == 0) return 1.0f;
+        float avg = total / count;
+        float result = 1.0f + (avg - 1.0f) * (1.0f / count);
         return Math.min(Math.max(result, 1.10f), 1.50f);
     }
 
@@ -77,13 +81,9 @@ public class ElementalHelper {
 
     public static boolean isDebuffImmune(String attacker, Set<String> targetElements) {
         if (attacker == null || targetElements == null) return false;
+        // 免疫条件与 getSingleBonus 的克制关系完全一致，直接复用，消除重复判断
         for (String target : targetElements) {
-            if (attacker.equals("earth") && target.equals("water")) return true;
-            if (attacker.equals("water") && target.equals("fire")) return true;
-            if (attacker.equals("fire") && target.equals("wind")) return true;
-            if (attacker.equals("wind") && target.equals("earth")) return true;
-            if (attacker.equals("light") && target.equals("dark")) return true;
-            if (attacker.equals("dark") && target.equals("light")) return true;
+            if (getSingleBonus(attacker, target) > 1.0f) return true;
         }
         return false;
     }

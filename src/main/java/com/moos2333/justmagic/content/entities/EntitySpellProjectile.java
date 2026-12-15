@@ -36,6 +36,8 @@ public class EntitySpellProjectile extends EntityThrowable {
         super(world, thrower);
         this.spellData = spell;
         this.element = element;
+        // 同步元素到客户端，供客户端拖尾粒子使用（原代码注册了 ELEMENT 却从未赋值）
+        this.dataManager.set(ELEMENT, element == null ? "void" : element);
         setSize(0.3f, 0.3f);
     }
 
@@ -52,8 +54,11 @@ public class EntitySpellProjectile extends EntityThrowable {
                 ticksExisted > 20 && ticksExisted < 25) {
             splitProjectile();
         }
-        if (world.isRemote && element != null && ticksExisted % 2 == 0) {
-            ParticleHelper.spawnCastingParticles(world, getPositionVector(), element);
+        if (world.isRemote && ticksExisted % 2 == 0) {
+            String clientElement = dataManager.get(ELEMENT);
+            if (clientElement != null && !clientElement.isEmpty()) {
+                ParticleHelper.spawnCastingParticles(world, getPositionVector(), clientElement);
+            }
         }
     }
 
