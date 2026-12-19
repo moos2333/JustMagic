@@ -25,7 +25,7 @@ public class ParticleHelper {
             case "fire": spawn(world, pos, EnumParticleTypes.FLAME, 8); break;
             case "water": spawn(world, pos, EnumParticleTypes.WATER_SPLASH, 6); break;
             case "wind": spawn(world, pos, EnumParticleTypes.SMOKE_LARGE, 8); break;
-            case "earth": spawnBlock(world, pos, 6); break;
+            case "earth": spawnBlock(world, pos, 3); break;
             case "light": spawn(world, pos, EnumParticleTypes.END_ROD, 10); break;
             case "dark": spawn(world, pos, EnumParticleTypes.SMOKE_NORMAL, 8); break;
             default: break;
@@ -46,7 +46,7 @@ public class ParticleHelper {
                 server.spawnParticle(EnumParticleTypes.SMOKE_LARGE, pos.x, pos.y, pos.z, 8, 0.25, 0.25, 0.25, 0.05);
                 break;
             case "earth":
-                server.spawnParticle(EnumParticleTypes.BLOCK_CRACK, pos.x, pos.y, pos.z, 6, 0.25, 0.25, 0.25, 0.05,
+                server.spawnParticle(EnumParticleTypes.BLOCK_CRACK, pos.x, pos.y, pos.z, 3, 0.25, 0.25, 0.25, 0.05,
                         Block.getStateId(Blocks.STONE.getDefaultState()));
                 break;
             case "light":
